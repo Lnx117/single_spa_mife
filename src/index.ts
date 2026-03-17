@@ -2,6 +2,7 @@ import { h, createApp } from 'vue';
 import singleSpaVue from 'single-spa-vue';
 import { cssLifecycleFactory } from 'vite-plugin-single-spa/ex';
 import App from './App.vue';
+import { setShared } from '@/shared/index';
 
 // singleSpaVue — адаптер, который оборачивает Vue-приложение
 // в интерфейс single-spa (bootstrap / mount / unmount).
@@ -19,6 +20,13 @@ const vueLifecycles = singleSpaVue({
     render: () => h(App),
   },
   handleInstance: (app, props) => {
+
+    // props — то, что root config передал в customProps.
+    // Достаём eventBus и сохраняем в shared-хранилище,
+    // чтобы любой Vue-компонент внутри этого микрофронта
+    // мог получить его через getShared('eventBus').
+    const { eventBus } = props;
+    setShared('eventBus', eventBus);
     app.mount(props.domElement);
   },
 });
